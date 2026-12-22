@@ -66,8 +66,8 @@
     if (nativeDialog) dialog.showModal();
     else {
       dialog.setAttribute('open', '');
-      dialog.querySelector('[data-gallery-close]').focus();
     }
+    dialog.querySelector('[data-gallery-next]').focus({ preventScroll: true });
     document.body.style.overflow = 'hidden';
   }));
   function restoreFocus() {
@@ -78,9 +78,11 @@
     if (nativeDialog) dialog.close();
     else { dialog.removeAttribute('open'); restoreFocus(); }
   }
-  dialog.querySelector('[data-gallery-close]').addEventListener('click', closeGallery);
   dialog.querySelector('[data-gallery-prev]').addEventListener('click', () => showPhoto(index - 1));
   dialog.querySelector('[data-gallery-next]').addEventListener('click', () => showPhoto(index + 1));
+  dialog.addEventListener('click', event => {
+    if (!event.target.closest('#eventLightboxImage, [data-gallery-prev], [data-gallery-next]')) closeGallery();
+  });
   dialog.addEventListener('close', restoreFocus);
   dialog.addEventListener('keydown', event => {
     if (!nativeDialog && event.key === 'Escape') closeGallery();
@@ -106,6 +108,38 @@
     touchStart = null;
   }, { passive: true });
   stage.addEventListener('touchcancel', () => { touchStart = null; });
+})();
+
+// Selected work: accessible filters and a focused, animated story dialog.
+(() => {
+  const filters = [...document.querySelectorAll('[data-work-filter]')];
+  const cards = [...document.querySelectorAll('[data-work]')];
+  const dialog = document.getElementById('workDialog');
+  if (!dialog || !cards.length) return;
+  const stories = [...dialog.querySelectorAll('[data-work-story]')];
+  let trigger;
+  filters.forEach(filter => filter.addEventListener('click', () => {
+    const selected = filter.dataset.workFilter;
+    filters.forEach(button => {
+      const active = button === filter;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    cards.forEach(card => { card.hidden = selected !== 'all' && card.dataset.seg !== selected; });
+  }));
+  cards.forEach(card => card.addEventListener('click', () => {
+    const story = stories.find(item => item.dataset.workStory === card.dataset.work);
+    if (!story) return;
+    stories.forEach(item => { item.hidden = item !== story; });
+    trigger = card;
+    dialog.showModal();
+    dialog.querySelector('[data-work-close]').focus({ preventScroll: true });
+  }));
+  dialog.querySelector('[data-work-close]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => trigger?.focus({ preventScroll: true }));
 })();
 
 // ── NAV SCROLL ──
