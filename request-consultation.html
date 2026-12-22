@@ -11,8 +11,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Request a Cross-Border Brand Consultation | Studio Rauda"><meta name="twitter:description" content="Tell Studio Rauda about your business, target market and cross-border growth priorities."><meta name="twitter:image" content="https://www.studiorauda.com/assets/images/social-preview.jpg">
 <meta name="theme-color" content="#0A0A0A"><link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&amp;family=Barlow:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="preconnect" href="https://forms.zohopublic.jp">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=consultation-draft-1">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ContactPage","@id":"https://www.studiorauda.com/request-consultation.html#webpage","url":"https://www.studiorauda.com/request-consultation.html","name":"Request a Cross-Border Brand Consultation | Studio Rauda","description":"Request a consultation for market entry, brand globalization, localization and cross-border growth strategy.","isPartOf":{"@id":"https://www.studiorauda.com/#website"},"about":{"@id":"https://www.studiorauda.com/#organization"},"inLanguage":"en"},{"@type":"BreadcrumbList","@id":"https://www.studiorauda.com/request-consultation.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.studiorauda.com/"},{"@type":"ListItem","position":2,"name":"Request Consultation","item":"https://www.studiorauda.com/request-consultation.html"}]}]}</script>
 </head>
 <body class="consultation-page">
@@ -52,19 +51,41 @@
       <div class="consultation-form-heading">
         <p class="detail-kicker">Consultation Brief</p>
         <h2 id="consultation-form-title">Tell Us About Your Project</h2>
-        <p>Fields marked as required must be completed. Financial questions include a “Prefer not to disclose” option.</p>
+        <p>Two quick steps: tell us what you need, then share how we can reach you.</p>
       </div>
-      <div class="zoho-form-shell">
-        <iframe
-          class="zoho-form-frame"
-          title="Studio Rauda request consultation form"
-          src="https://forms.zohopublic.jp/raudaelsewheregm1/form/StudioRaudaRequestConsultation/formperma/LxDSumsUHOEnJP30St_TmbNRozPFmKV3AoGMHZQ2A-Q"
-          loading="lazy"
-          referrerpolicy="strict-origin-when-cross-origin">
-        </iframe>
-        <p class="form-fallback">If the form does not load, <a href="https://forms.zohopublic.jp/raudaelsewheregm1/form/StudioRaudaRequestConsultation/formperma/LxDSumsUHOEnJP30St_TmbNRozPFmKV3AoGMHZQ2A-Q" target="_blank" rel="noopener noreferrer">open the secure consultation form</a>.</p>
-      </div>
-      <p class="consultation-privacy">Your responses are securely processed and stored by Zoho Forms. Read our <a href="privacy-policy.html">Privacy Policy</a>.</p>
+      <form class="consultation-form" id="consultationForm" action="https://api.web3forms.com/submit" method="POST" novalidate aria-label="Request a consultation">
+        <input type="hidden" name="access_key" id="web3formsAccessKey" value="211cc409-43cd-413d-8f87-3f0bac37c525">
+        <input type="hidden" name="subject" value="New consultation request — Studio Rauda">
+        <input type="checkbox" name="botcheck" class="consultation-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <div class="consultation-progress" aria-label="Form progress"><span class="is-current">01 <small>Project</small></span><span>02 <small>Your details</small></span></div>
+        <div class="consultation-step" id="consultationStep1">
+          <p class="consultation-step-kicker">Step 1 of 2 — Qualify</p>
+          <h3>Tell us what you’re building.</h3>
+          <div class="consultation-fields">
+            <div class="consultation-field"><label for="consultationType">What best describes you? <span aria-hidden="true">*</span></label><select id="consultationType" name="qualification_type" required><option value="">Select one</option><option value="Chinese brand expanding overseas">Chinese brand expanding overseas</option><option value="International brand entering China">International brand entering China</option><option value="Founder building first brand">Founder building first brand</option><option value="Sourcing from China">Sourcing from China</option></select></div>
+            <div class="consultation-field"><label for="consultationRevenue">Approximate annual revenue <span aria-hidden="true">*</span></label><select id="consultationRevenue" name="qualification_revenue" required><option value="">Select range</option><option value="Pre-launch">Pre-launch</option><option value="Under $500K">Under $500K</option><option value="$500K – $2M">$500K – $2M</option><option value="$2M – $10M">$2M – $10M</option><option value="$10M+">$10M+</option><option value="Prefer not to say">Prefer not to say</option></select></div>
+            <div class="consultation-field"><label for="consultationTimeline">Timeline <span aria-hidden="true">*</span></label><select id="consultationTimeline" name="qualification_timeline" required><option value="">Select timeline</option><option value="0–3 months">0–3 months</option><option value="3–6 months">3–6 months</option><option value="6–12 months">6–12 months</option><option value="Just exploring">Just exploring</option></select></div>
+            <div class="consultation-field consultation-field-wide"><label for="consultationChallenge">Biggest challenge</label><textarea id="consultationChallenge" name="qualification_challenge" rows="4" placeholder="For example: finding a vetted factory, entering China, or localizing your brand story."></textarea></div>
+          </div>
+          <button type="button" class="consultation-button" id="consultationNext">Continue</button>
+        </div>
+
+        <div class="consultation-step" id="consultationStep2" hidden>
+          <p class="consultation-step-kicker">Step 2 of 2 — Schedule</p>
+          <h3>Let’s make a time to talk.</h3>
+          <div class="consultation-fields">
+            <div class="consultation-field"><label for="consultationName">Full name <span aria-hidden="true">*</span></label><input id="consultationName" name="full_name" type="text" autocomplete="name" placeholder="Your full name" required></div>
+            <div class="consultation-field"><label for="consultationEmail">Work email <span aria-hidden="true">*</span></label><input id="consultationEmail" name="email" type="email" autocomplete="email" placeholder="you@company.com" required></div>
+            <div class="consultation-field consultation-field-wide"><label for="consultationPhone">Phone (optional)</label><input id="consultationPhone" name="phone" type="tel" autocomplete="tel" placeholder="+86 ..."></div>
+          </div>
+          <label class="consultation-consent"><input id="consultationConsent" name="consent" type="checkbox" value="yes" required><span>I agree to be contacted about my inquiry and have read the <a href="privacy-policy.html">Privacy Policy</a>.</span></label>
+          <p class="consultation-calendar-note">After you submit, we’ll email you to arrange a time to talk.</p>
+          <div class="consultation-actions"><button type="button" class="consultation-back" id="consultationBack">Back</button><button type="submit" class="consultation-button" id="consultationSubmit">Send request</button></div>
+        </div>
+        <p class="consultation-status" id="consultationStatus" role="status" aria-live="polite" tabindex="-1" hidden></p>
+      </form>
+      <p class="consultation-privacy">Your enquiry will be processed by Web3Forms and delivered to Studio Rauda by email. Read our <a href="privacy-policy.html">Privacy Policy</a>.</p>
     </div>
   </section>
 </main>
@@ -73,5 +94,6 @@
   <div class="footer-bottom"><span class="footer-copy">© 2026 Studio Rauda.</span><span class="footer-copy"><a class="footer-legal" href="privacy-policy.html">Privacy Policy</a></span></div>
 </footer>
 <script src="assets/js/main.js" defer></script>
+<script src="assets/js/consultation.js" defer></script>
 </body>
 </html>
