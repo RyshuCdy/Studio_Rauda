@@ -40,9 +40,7 @@
   const links = [...document.querySelectorAll('[data-event-photo]')];
   const track = dialog.querySelector('.gallery-track');
   const counter = document.getElementById('eventLightboxCounter');
-  const swipeHint = dialog.querySelector('.gallery-swipe-hint');
   const nextButton = dialog.querySelector('[data-gallery-next]');
-  let touchStartIndex = null;
   const error = dialog.querySelector('.event-image-error');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0, trigger, previousOverflow, frame = 0;
@@ -77,19 +75,13 @@
       behavior: instant || reducedMotion.matches || Math.abs(i - index) > 1 ? 'instant' : 'smooth' });
     if (instant || reducedMotion.matches || Math.abs(i - index) > 1) activate(i);
   }
-  track.addEventListener('touchstart', event => {
-    touchStartIndex = event.touches.length === 1 ? index : null;
-  }, { passive: true });
   track.addEventListener('scroll', () => {
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
       if (!dialog.open || !track.clientWidth) return;
       const i = Math.max(0, Math.min(links.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
-      if (i !== index) {
-        if (touchStartIndex !== null && i !== touchStartIndex && swipeHint) swipeHint.hidden = true;
-        activate(i);
-      }
+      if (i !== index) activate(i);
     });
   }, { passive: true });
   links.forEach((link, i) => link.addEventListener('click', event => {
@@ -101,8 +93,7 @@
     else {
       dialog.setAttribute('open', '');
     }
-    touchStartIndex = null;
-    (nextButton.offsetWidth ? nextButton : track).focus({ preventScroll: true });
+    nextButton.focus({ preventScroll: true });
     showPhoto(i, true);
     document.body.style.overflow = 'hidden';
   }));
@@ -117,7 +108,7 @@
   dialog.querySelector('[data-gallery-prev]').addEventListener('click', () => showPhoto(index - 1));
   dialog.querySelector('[data-gallery-next]').addEventListener('click', () => showPhoto(index + 1));
   dialog.addEventListener('click', event => {
-    if (!event.target.closest('.gallery-slide img, [data-gallery-prev], [data-gallery-next]')) closeGallery();
+    if (!event.target.closest('.gallery-slide img, .gallery-caption')) closeGallery();
   });
   dialog.addEventListener('close', restoreFocus);
   dialog.addEventListener('keydown', event => {
