@@ -180,51 +180,33 @@
   }, { threshold: 0.12, rootMargin: '0px 0px -10% 0px' });
   reveals.forEach(el => observer.observe(el));
 
-  // ── JOIN EVENT FORM ──
   const joinForm = document.getElementById('joinEventForm');
-  const joinSuccess = document.getElementById('joinSuccess');
-  const joinError = document.getElementById('joinError');
-  const joinBtn = document.getElementById('joinSubmitBtn');
-  const joinEmail = document.getElementById('joinEmail');
-
   if (joinForm) {
-    joinForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      joinError.style.display = 'none';
-      joinSuccess.style.display = 'none';
-
-      // Validate email
-      const email = joinEmail.value.trim();
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        joinError.textContent = 'Please enter a valid email address.';
-        joinError.style.display = 'block';
-        joinEmail.focus();
-        return;
-      }
-
-      // Loading state
-      joinBtn.disabled = true;
-      joinBtn.textContent = 'Sending...';
-
+    const button = document.getElementById('joinSubmitBtn');
+    const success = document.getElementById('joinSuccess');
+    const error = document.getElementById('joinError');
+    joinForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (button.disabled || !joinForm.reportValidity()) return;
+      error.hidden = true;
+      const data = new FormData(joinForm);
+      const firstName = data.get('first_name').trim();
+      data.set('first_name', firstName);
+      button.disabled = true;
+      button.textContent = 'Sending…';
       try {
-        const formData = new FormData(joinForm);
-        const response = await fetch('https://formsubmit.co/ajax/rauda.elsewhere@gmail.com', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ email: email, _subject: 'New Event Signup - Studio Rauda', _template: 'table' })
-        });
-
-        if (response.ok) {
-          joinForm.querySelector('.join-form-row').style.display = 'none';
-          joinSuccess.style.display = 'block';
-        } else {
-          throw new Error('Network response was not ok');
-        }
-      } catch (err) {
-        joinBtn.disabled = false;
-        joinBtn.textContent = 'Join Upcoming Events';
-        joinError.textContent = 'Something went wrong. Please try again or email us at contact@studiorauda.com';
-        joinError.style.display = 'block';
+        const response = await fetch(joinForm.action, { method: 'POST', headers: { Accept: 'application/json' }, body: data });
+        if (!response.ok || (await response.json()).success !== true) throw new Error('Signup not accepted');
+        joinForm.reset();
+        document.getElementById('joinFormFields').hidden = true;
+        success.textContent = `Thank you, ${firstName}. We’ve received your signup request for Studio Rauda’s events and insights.`;
+        success.hidden = false;
+        success.focus();
+      } catch {
+        error.hidden = false;
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Subscribe to updates';
       }
     });
   }
