@@ -38,36 +38,62 @@
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
   const links = [...document.querySelectorAll('[data-event-photo]')];
-  const image = document.getElementById('eventLightboxImage');
+  const track = dialog.querySelector('.gallery-track');
   const counter = document.getElementById('eventLightboxCounter');
   const error = dialog.querySelector('.event-image-error');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let index = 0, trigger, previousOverflow, touchStart;
-  function showPhoto(next) {
-    index = (next + links.length) % links.length;
-    const link = links[index];
-    error.hidden = true;
-    image.alt = link.querySelector('img')?.alt || link.dataset.caption;
-    image.src = link.href;
-    counter.textContent = `${index + 1} / ${links.length}`;
-    if (!reducedMotion.matches && image.animate) {
-      image.getAnimations().forEach(animation => animation.cancel());
-      image.animate([{ opacity: .25, transform: 'translateY(8px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'ease-out' });
+  let index = 0, trigger, previousOverflow, frame = 0;
+  const photos = links.map((link, i) => {
+    const slide = document.createElement('div');
+    slide.className = 'gallery-slide';
+    const photo = new Image();
+    photo.alt = link.querySelector('img')?.alt || link.dataset.caption || 'Studio Rauda event';
+    photo.draggable = false;
+    photo.decoding = 'async';
+    slide.append(photo);
+    track.append(slide);
+    photo.addEventListener('error', () => {
+      photo.dataset.failed = 'true';
+      if (i === index) error.hidden = false;
+    });
+    return photo;
+  });
+  function activate(i) {
+    index = i;
+    for (const n of [i, (i + 1) % links.length, (i + links.length - 1) % links.length]) {
+      if (!photos[n].hasAttribute('src')) photos[n].src = links[n].href;
     }
+    photos.forEach((photo, n) => photo.parentElement.setAttribute('aria-hidden', String(n !== i)));
+    error.hidden = !photos[i].dataset.failed;
+    counter.textContent = `${i + 1} / ${links.length}`;
   }
-  image.addEventListener('error', () => { error.hidden = false; });
-  image.addEventListener('load', () => { error.hidden = true; });
+  function showPhoto(next, instant = false) {
+    const i = (next + links.length) % links.length;
+    if (!photos[i].hasAttribute('src')) photos[i].src = links[i].href;
+    track.scrollTo({ left: track.children[i].offsetLeft,
+      behavior: instant || reducedMotion.matches || Math.abs(i - index) > 1 ? 'instant' : 'smooth' });
+    if (instant || reducedMotion.matches || Math.abs(i - index) > 1) activate(i);
+  }
+  track.addEventListener('scroll', () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (!dialog.open || !track.clientWidth) return;
+      const i = Math.max(0, Math.min(links.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
+      if (i !== index) activate(i);
+    });
+  }, { passive: true });
   links.forEach((link, i) => link.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     trigger = link;
     previousOverflow = document.body.style.overflow;
-    showPhoto(i);
     if (nativeDialog) dialog.showModal();
     else {
       dialog.setAttribute('open', '');
     }
     dialog.querySelector('[data-gallery-next]').focus({ preventScroll: true });
+    showPhoto(i, true);
     document.body.style.overflow = 'hidden';
   }));
   function restoreFocus() {
@@ -81,7 +107,7 @@
   dialog.querySelector('[data-gallery-prev]').addEventListener('click', () => showPhoto(index - 1));
   dialog.querySelector('[data-gallery-next]').addEventListener('click', () => showPhoto(index + 1));
   dialog.addEventListener('click', event => {
-    if (!event.target.closest('#eventLightboxImage, [data-gallery-prev], [data-gallery-next]')) closeGallery();
+    if (!event.target.closest('.gallery-slide img, [data-gallery-prev], [data-gallery-next]')) closeGallery();
   });
   dialog.addEventListener('close', restoreFocus);
   dialog.addEventListener('keydown', event => {
@@ -96,18 +122,6 @@
       showPhoto(index + (event.key === 'ArrowRight' ? 1 : -1));
     }
   });
-  const stage = dialog.querySelector('.event-lightbox-stage');
-  stage.addEventListener('touchstart', event => {
-    touchStart = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
-  }, { passive: true });
-  stage.addEventListener('touchend', event => {
-    if (!touchStart) return;
-    const dx = event.changedTouches[0].clientX - touchStart.x;
-    const dy = event.changedTouches[0].clientY - touchStart.y;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) showPhoto(index + (dx < 0 ? 1 : -1));
-    touchStart = null;
-  }, { passive: true });
-  stage.addEventListener('touchcancel', () => { touchStart = null; });
 })();
 
 // Selected work: accessible filters and a focused, animated story dialog.
