@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=gallery-3">
+<link rel="stylesheet" href="assets/css/style.css?v=gallery-4">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -550,13 +550,12 @@
     </div>
     <dialog id="eventLightbox" class="event-lightbox" aria-label="Studio Rauda event photo gallery">
       <div class="event-lightbox-stage">
-        <div class="gallery-track" tabindex="-1" role="group" aria-label="Event photos"></div>
+        <div class="gallery-track" role="group" aria-label="Event photos"></div>
         <p class="event-image-error" hidden>Photo could not load. Please try the next photo.</p>
-        <button type="button" data-gallery-prev aria-label="Previous photo">←</button>
-        <button type="button" data-gallery-next aria-label="Next photo">→</button>
         <div class="gallery-caption">
+          <button type="button" data-gallery-prev aria-label="Previous photo"><span class="gallery-desktop-mark" aria-hidden="true">←</span><span class="gallery-mobile-mark" aria-hidden="true">‹</span></button>
           <p id="eventLightboxCounter" aria-live="polite"></p>
-          <span class="gallery-swipe-hint">Swipe for more</span>
+          <button type="button" data-gallery-next aria-label="Next photo"><span class="gallery-desktop-mark" aria-hidden="true">→</span><span class="gallery-mobile-mark" aria-hidden="true">›</span></button>
         </div>
       </div>
     </dialog>
@@ -790,6 +789,6 @@
   </div>
 </footer>
 
-<script src="assets/js/main.js?v=gallery-3" defer></script>
+<script src="assets/js/main.js?v=gallery-4" defer></script>
 </body>
 </html>
